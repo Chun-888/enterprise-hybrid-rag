@@ -1,0 +1,25 @@
+[project]
+name = "project1-rag-bot"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Chun-888", email = "wantedlim@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "chromadb>=1.5.9",
+    "google-genai>=3.12.0",
+    "pydantic>=2.14.4",
+    "pypdf>=7.4.2",
+    "python-dotenv>=1.2.4",
+    "rank-bm25>=0.2.2",
+    "streamlit>=1.69.0",
+]
+
+[project.scripts]
+project1-rag-bot = "project1_rag_bot:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
