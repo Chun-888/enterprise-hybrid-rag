@@ -5,6 +5,7 @@ from rank_bm25 import BM25Okapi
 from pydantic import BaseModel, Field
 from google import genai
 from google.genai import types
+import time
 
 load_dotenv()
 
@@ -16,12 +17,18 @@ class RAGAnswer(BaseModel):
     citations: list[int] = Field(description="List of exact page numbers used to answer.")
     confidence: str = Field(description="High, Medium, or Low based on how well the context answers the question.")
 
-def embed_texts(texts: list[str]) -> list[list[float]]:
-    response = client.models.embed_content(
-        model="gemini-embedding-001",
-        contents=texts,
-    )
-    return [e.values for e in response.embeddings]
+def embed_texts(texts: list[str], batch_size: int = 80) -> list[list[float]]:
+    all_embeddings: list[list[float]] = []
+    for i in range(0, len(texts), batch_size):
+        if i > 0:
+            time.sleep(61)  # Wait 1 minute to respect Free Tier RPM (100/min)
+        batch = texts[i : i + batch_size]
+        response = client.models.embed_content(
+            model="gemini-embedding-001",
+            contents=batch,
+        )
+        all_embeddings.extend([e.values for e in response.embeddings])
+    return all_embeddings
 
 def ingest_pdf(pdf_path: str, collection_name: str = "company_docs") -> int:
     reader = PdfReader(pdf_path)
